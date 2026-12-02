@@ -311,7 +311,7 @@ td img{width:36px;height:36px;border-radius:50%;object-fit:cover;display:block}
   function fill(dl,rows){dl.innerHTML='';rows.forEach(function(r){var a=document.createElement('dt'),b=document.createElement('dd');a.textContent=r[0];b.textContent=r[1];dl.appendChild(a);dl.appendChild(b)})}
   $('#editBtn').addEventListener('click',function(){$('#previewView').style.display='none';$('#formView').style.display='block';window.scrollTo(0,0)});
   var all=[];
-  var API_URL='https://script.google.com/macros/s/AKfycbzsCEYgklpzQKtTLVvVDPmki7D5dzKPcX_-yIf_5TIEShi5Bb-i7mSgaxZ11Crfx2Ey/exec';
+  var API_URL='https://script.google.com/macros/s/AKfycbwPMhAW-kbrimu43Y83gTAMieSIv8z6-o0ypTBvimeHTzhfvYkzKvn9UxoxR8BwFZTf8g/exec';
   function api(payload){
     if(API_URL.indexOf('https://script.google.com/')!==0)return Promise.reject(new Error('API_URL not configured'));
     return fetch(API_URL,{method:'POST',body:JSON.stringify(payload)}).then(function(r){return r.json()});
@@ -336,7 +336,8 @@ td img{width:36px;height:36px;border-radius:50%;object-fit:cover;display:block}
       var d=await api({action:'submit',record:rec});
       if(!d.ok)throw new Error(d.error);
     }catch(e){
-      note.style.color='var(--err)';note.textContent='Could not save your registration. Check your connection and try again. You can still download your details.';btn.disabled=false;return;
+      var m=String(e&&e.message||e),why=m.indexOf('API_URL')>=0?'The web app URL is not set in index.html (line 314).':m==='server_error'?'The Apps Script ran into an error. Run setup() once in Apps Script, then redeploy.':/^invalid_/.test(m)?'The server rejected a field ('+m.replace('invalid_','')+'). Go back and check it.':'Could not reach Google Apps Script. Deploy it as a Web app with access set to Anyone, and use the URL ending in /exec.';
+      note.style.color='var(--err)';note.textContent=why;console.error('Register failed:',e);btn.disabled=false;return;
     }
     btn.disabled=false;note.textContent='';
     fill($('#sList'),rowsData);$('#sImg').src=photoData;show('doneView');
@@ -384,7 +385,7 @@ td img{width:36px;height:36px;border-radius:50%;object-fit:cover;display:block}
   });
   function reset(){
     form.reset();photo.value='';photoErr('');
-    document.querySelectorAll('.field').forEach(function(b){b.classList.remove('valid','invalid');b.querySelector('.msg').textContent=''});
+    document.querySelectorAll('#form .field').forEach(function(b){b.classList.remove('valid','invalid');var m=b.querySelector('.msg');if(m)m.textContent=''});
     $('#alert').style.display='none';progress();
   }
   $('#resetBtn').addEventListener('click',function(e){e.preventDefault();reset()});
